@@ -16,81 +16,135 @@
 
 ### Алгоритм
 1. **Начало**
-2. Установить русскую локаль и кодировку консоли (для корректного отображения кириллицы в Windows).
-3. Объявить структуру `Roman` с полями: `name`, `author`, `pages`, `rating`, `year`.
-4. Создать массив из 3 элементов типа `Roman`.
-5. Вызвать функцию `input` для заполнения массива:
-   - В цикле от 0 до 2 запросить у пользователя название, автора, количество страниц, оценку и год издания для каждого романа.
-6. Вызвать функцию `show` для вывода результатов:
-   - Инициализировать флаг `x = 0` (отвечает за проверку наличия подходящих записей).
-   - В цикле от 0 до 2 проверить условие: `pages >= 100` И `pages <= 200` И `rating > 5`.
-   - Если условие выполняется, вывести данные романа и установить `x = 1`.
-   - После цикла, если `x == 0`, вывести сообщение "Подходящих романов нет".
-7. **Конец**
+2. Установить кодировку консоли (1251) для корректного отображения кириллицы.
+3. Объявить структуру `novel` (синоним `R`) с полями: `title`, `author`, `pages`, `rating`, `year`.
+4. В функции `main` объявить три переменные типа `R`: `a`, `b`, `c`.
+5. Последовательно вызвать функцию `get_input` для ввода данных каждого романа (запрашиваются название, автор, страницы, оценка, год).
+6. Инициализировать счетчик найденных книг `found = 0`.
+7. Вывести заголовок "Романы с количеством страниц от 100 до 200 и оценкой больше 5:".
+8. Проверить каждый роман с помощью функции `check`:
+   - Если роман удовлетворяет условию (`pages >= 100` И `pages <= 200` И `rating > 5`), вывести его данные через `put_output` и увеличить `found` на 1.
+9. Если `found == 0`, вывести сообщение "Подходящих романов нет.".
+10. Вывести заголовок "Книга с наибольшим количеством страниц:".
+11. Вызвать функцию `max_pages`, которая:
+    - Находит максимальное значение `pages` среди трех книг.
+    - Выводит данные всех книг (через `put_output`), у которых количество страниц равно максимуму.
+12. **Конец**
 
 ### Блок-схема
 
-<img width="490" height="773" alt="image" src="https://github.com/user-attachments/assets/e3ecf654-bd72-41d4-a0a6-18df3bf28003" />
+<img width="430" height="929" alt="image" src="https://github.com/user-attachments/assets/1b110a46-4478-47d7-b410-5ad1c2fdd34b" />
+
+
 
 ## 2. Реализация программы
 
 ```c
 #define _CRT_SECURE_NO_WARNINGS
-#include <locale.h>
 #include <stdio.h>
-#include <windows.h>
+#include <stdlib.h>
+#include <string.h>
+#include <locale.h>
 
-struct Roman {
-    char name[50];
-    char author[50];
+struct novel
+{
+    char title[100];
+    char author[100];
     int pages;
     double rating;
     int year;
 };
+typedef struct novel R;
 
-void input(struct Roman r[], int n) {
-    for (int i = 0; i < n; i++) {
-        printf("\nРоман %d\n", i + 1);
-        printf("Название: ");
-        scanf(" %49[^\n]", r[i].name);
-        printf("Автор: ");
-        scanf(" %49[^\n]", r[i].author);
-        printf("Количество страниц: ");
-        scanf("%d", &r[i].pages);
-        printf("Средняя оценка (0-10): ");
-        scanf("%lf", &r[i].rating);
-        printf("Год издания: ");
-        scanf("%d", &r[i].year);
-    }
-}
-
-void show(struct Roman r[], int n) {
-    int x = 0;
-    for (int i = 0; i < n; i++) {
-        if (r[i].pages >= 100 && r[i].pages <= 200 && r[i].rating > 5) {
-            printf("%s, %s, %d стр., оценка %.1f, %d г.\n",
-                r[i].name, r[i].author, r[i].pages, r[i].rating, r[i].year);
-            x = 1;
-        }
-    }
-    if (!x) printf("Подходящих романов нет\n");
-}
+void get_input(R* x);
+void put_output(R x);
+int check(R x);
+void max_pages(R a, R b, R c);
 
 int main() {
-    setlocale(LC_ALL, "RUS");
-    SetConsoleCP(1251);
-    SetConsoleOutputCP(1251);
-    struct Roman r[3];
-    input(r, 3);
-    printf("\nРезультат:\n");
-    show(r, 3);
+    system("chcp 1251");
+    R a, b, c;
+    int found = 0;
+    
+    puts("Введите данные первого романа");
+    get_input(&a);
+    puts("Введите данные второго романа");
+    get_input(&b);
+    puts("Введите данные третьего романа");
+    get_input(&c);
+    
+    puts("\nРоманы с количеством страниц от 100 до 200 и оценкой больше 5:");
+    if (check(a)) {
+        put_output(a);
+        found++;
+    }
+    if (check(b)) {
+        put_output(b);
+        found++;
+    }
+    if (check(c)) {
+        put_output(c);
+        found++;
+    }
+    
+    if (found == 0)
+        puts("Подходящих романов нет.");
+        
+    puts("Книга с наибольшим количеством страниц: ");
+    max_pages(a, b, c);
     return 0;
+}
+
+void get_input(R* x)
+{
+    printf("Название: ");
+    scanf(" %99[^\n]", x->title);
+    printf("Автор: ");
+    scanf(" %99[^\n]", x->author);
+    printf("Количество страниц: ");
+    scanf("%d", &x->pages);
+    printf("Средняя оценка (0-10): ");
+    scanf("%lf", &x->rating);
+    printf("Год издания: ");
+    scanf("%d", &x->year);
+}
+
+int check(R x)
+{
+    return x.pages >= 100 && x.pages <= 200 && x.rating > 5;
+}
+
+void put_output(R x)
+{
+    printf("Название: %s | Автор: %s | Страниц: %d | Оценка: %.1f | Год: %d\n",
+        x.title, x.author, x.pages, x.rating, x.year);
+}
+
+void max_pages(R a, R b, R c)
+{
+    int max = a.pages;
+    if (b.pages > max) {
+        max = b.pages;
+    }
+    if (c.pages > max) {
+        max = c.pages;
+    }
+
+    if (a.pages == max) {
+        put_output(a);
+    }
+    if (b.pages == max) {
+        put_output(b);
+    }
+    if (c.pages == max) {
+        put_output(c);
+    }
 }
 ```
 
 ## 3. Результаты работы программы
 
-<img width="980" height="513" alt="image" src="https://github.com/user-attachments/assets/2abd9b31-e114-45e7-a153-562ac55b647a" />
+<img width="980" height="512" alt="image" src="https://github.com/user-attachments/assets/27c545cd-04d1-4b96-8885-cab1fb1038b9" />
 
 
 ## 4. Информация о разработчике
